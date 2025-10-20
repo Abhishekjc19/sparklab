@@ -5,13 +5,25 @@ import Link from "next/link";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
+import { useAuth } from "@/contexts/AuthContext";
 import { Menu, X } from "lucide-react";
 
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+  
+  // Safe way to use auth context that may not be available during SSR
+  let user = null;
+  try {
+    const auth = useAuth();
+    user = auth.user;
+  } catch (error) {
+    // Auth context not available during SSR
+  }
 
   useEffect(() => {
+    setIsClient(true);
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
     };
@@ -83,6 +95,31 @@ const Header = () => {
             >
               Contact
             </a>
+            {isClient && (
+              user ? (
+                <div className="flex items-center gap-4">
+                  <Link
+                    href="/submit"
+                    className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
+                  >
+                    Submit Info
+                  </Link>
+                  <Link
+                    href="/submit-files"
+                    className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
+                  >
+                    Submit Files
+                  </Link>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
+                >
+                  Login
+                </Link>
+              )
+            )}
           </nav>
 
           {/* Desktop Register Button */}
@@ -165,6 +202,34 @@ const Header = () => {
               >
                 Contact
               </a>
+              {isClient && (
+                user ? (
+                  <div className="space-y-2">
+                    <Link
+                      href="/submit"
+                      className="text-base font-medium text-foreground hover:text-primary transition-colors py-3 px-2 rounded-lg hover:bg-white/10 block"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Submit Info
+                    </Link>
+                    <Link
+                      href="/submit-files"
+                      className="text-base font-medium text-foreground hover:text-primary transition-colors py-3 px-2 rounded-lg hover:bg-white/10 block"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Submit Files
+                    </Link>
+                  </div>
+                ) : (
+                  <Link
+                    href="/login"
+                    className="text-base font-medium text-foreground hover:text-primary transition-colors py-3 px-2 rounded-lg hover:bg-white/10"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Login
+                  </Link>
+                )
+              )}
               <div className="space-y-3 mt-6 mx-2">
                 <Button
                   asChild

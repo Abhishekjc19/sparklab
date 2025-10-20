@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import CustomCursor from "@/components/custom-cursor";
 import StartupLogo from "@/components/startup-logo";
+import { AuthProvider } from "@/contexts/AuthContext";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const spaceGrotesk = Space_Grotesk({
@@ -41,10 +42,12 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased" suppressHydrationWarning={true}>
-        <StartupLogo />
-        <CustomCursor />
-        {children}
-        <Toaster />
+        <AuthProvider>
+          <StartupLogo />
+          <CustomCursor />
+          {children}
+          <Toaster />
+        </AuthProvider>
       </body>
     </html>
   );
